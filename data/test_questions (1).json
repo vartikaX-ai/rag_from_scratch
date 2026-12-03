@@ -1,0 +1,121 @@
+[
+  {
+    "question": "Who coined the term machine learning, and in what year?",
+    "expected_answer": "Arthur Samuel in 1959",
+    "source_pages": [
+      2
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What is the difference between classification and regression?",
+    "expected_answer": "Classification predicts a category; regression predicts a number",
+    "source_pages": [
+      4
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Why is the median often preferred over the mean for imputation?",
+    "expected_answer": "It is not distorted by extreme values",
+    "source_pages": [
+      6
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What is data leakage?",
+    "expected_answer": "Information from the test set accidentally influences training",
+    "source_pages": [
+      7
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What does the sigmoid function do in logistic regression?",
+    "expected_answer": "Squeezes any number into a value between 0 and 1, read as a probability",
+    "source_pages": [
+      8
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What is bagging in a random forest?",
+    "expected_answer": "Training many models on bootstrap samples and combining their predictions",
+    "source_pages": [
+      10
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What does dropout do in a neural network?",
+    "expected_answer": "Randomly switches off a fraction of neurons during each training step",
+    "source_pages": [
+      14
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Why can accuracy be misleading for fraud detection?",
+    "expected_answer": "With 1 percent fraud, always predicting not fraud gives 99 percent accuracy but catches no fraud",
+    "source_pages": [
+      16
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What is the difference between data drift and concept drift?",
+    "expected_answer": "Data drift: input distribution shifts. Concept drift: the feature-target relationship changes",
+    "source_pages": [
+      18
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What is demographic parity?",
+    "expected_answer": "The rate of positive decisions is the same across groups",
+    "source_pages": [
+      20
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Which of the three fraud detection models has the highest F1 score?",
+    "expected_answer": "Model C (0.80)",
+    "source_pages": [
+      17
+    ],
+    "answerable": true,
+    "from_table": true
+  },
+  {
+    "question": "Does a random forest need feature scaling, and what is it best suited for?",
+    "expected_answer": "No; tabular data, strong baseline",
+    "source_pages": [
+      11
+    ],
+    "answerable": true,
+    "from_table": true
+  },
+  {
+    "question": "Which learning family uses a reward signal instead of labeled data?",
+    "expected_answer": "Reinforcement learning",
+    "source_pages": [
+      4
+    ],
+    "answerable": true,
+    "from_table": true
+  },
+  {
+    "question": "Which GPU model was used to train the transformers described in this guide?",
+    "expected_answer": "I don't know",
+    "source_pages": [],
+    "answerable": false
+  },
+  {
+    "question": "What is the author's email address?",
+    "expected_answer": "I don't know",
+    "source_pages": [],
+    "answerable": false
+  }
+]
