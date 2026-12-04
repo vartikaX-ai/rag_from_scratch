@@ -6,3 +6,6 @@ chromadb
 langchain-text-splitters
 re
 json
+Pillow
+pytesseract
+pdf2image
