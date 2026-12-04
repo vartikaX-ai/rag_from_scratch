@@ -7,6 +7,7 @@ A hands-on implementation of a Retrieval-Augmented Generation (RAG) system, buil
 - Understand the complete RAG architecture.
 - Build document ingestion and preprocessing pipelines.
 - Compare text chunking strategies on a shared test set.
+- Extract content from messy PDFs (tables, scanned pages, images).
 - Generate embeddings and perform semantic search.
 - Implement vector-based document retrieval.
 - Build a complete RAG pipeline.
@@ -19,7 +20,8 @@ A hands-on implementation of a Retrieval-Augmented Generation (RAG) system, buil
 | PDF Document Ingestion | Completed |
 | Text Extraction and Cleaning | Completed |
 | Metadata Preservation | Completed |
-| Table Extraction | Extracted, not yet used in chunking |
+| Table Extraction | Completed (raw output, cleaning not yet done) |
+| OCR for Scanned Pages | Completed (basic) |
 | Chunking Strategies | Completed (4 of 5 planned strategies) |
 | Embeddings | In progress |
 | Vector Database | In progress |
@@ -36,11 +38,13 @@ rag-from-scratch/
 ├── requirements.txt
 ├── data/
 │   ├── ml_guide.pdf
-│   └── test_questions.json
+│   ├── test_questions.json
+│   └── messy_reports.pdf
 ├── src/
 │   └── ingestion.py
 └── notebooks/
-    └── 02_chunking_experiments.ipynb
+    ├── 02_chunking_experiments.ipynb
+    └── messy_pdf_processing.ipynb
 ```
 
 *The structure will expand as new components are implemented.*
@@ -49,6 +53,8 @@ rag-from-scratch/
 
 - Python
 - pdfplumber
+- pdf2image, Pillow
+- pytesseract (Tesseract OCR)
 - tiktoken
 - NLTK
 - LangChain Text Splitters
@@ -57,7 +63,9 @@ rag-from-scratch/
 
 ## Test Data
 
-`data/ml_guide.pdf` is a synthetic 21-page, text-based guide to machine learning, with three tables, created for these experiments. `data/test_questions.json` holds 15 questions: 13 answerable (3 of them depend on table content) and 2 that the document cannot answer.
+- `data/ml_guide.pdf`: a synthetic 21-page, text-based guide to machine learning, with three tables, created for the chunking experiment.
+- `data/test_questions.json`: 15 questions for the chunking experiment. 13 are answerable (3 of them depend on table content) and 2 cannot be answered from the document.
+- `data/messy_reports.pdf`: a synthetic 6-page logistics report containing normal text, a table that spans two pages, scanned image-only pages, and a screenshot, created for the extraction experiment.
 
 ## Experiment 1: Chunking Strategies
 
@@ -95,7 +103,45 @@ Four strategies were compared on the same document, embedding model and question
 **Limitations**
 
 - Only 13 test questions, so a one-question difference is not significant.
-- Images and scanned pages are not handled (planned for a later practical).
+- Images and scanned pages were not handled in this experiment (see Experiment 2).
+
+## Experiment 2: Messy PDF Extraction (text, tables, images)
+
+Goal: extract content from a PDF that mixes normal text, a multi-page table, scanned pages and a screenshot, before any chunking or embedding.
+
+**Methods**
+
+| Content | Tool |
+|---|---|
+| Text | `pdfplumber` (`extract_text`) |
+| Tables | `pdfplumber` (`extract_tables`) |
+| Scanned pages and image text | `pdf2image` + `pytesseract` (OCR), with grayscale and contrast enhancement |
+
+**Results**
+
+| Page | Content | Outcome |
+|---|---|---|
+| 1 | Normal text | Extracted fully. |
+| 2-3 | Table spanning two pages with a merged header | All rows extracted, with correct values (e.g. Pune Hub Q3 = 312, Rotterdam DC on-time rate = 97.8). |
+| 4 | Scanned incident summary (image only) | `pdfplumber` returned only the heading. OCR recovered the full text. |
+| 5 | Scanned audit form (image only) | OCR recovered the field values (supplier, score, condition), with some noise from the form boxes. |
+| 5-6 | Screenshot of a monitoring panel | OCR recovered the values (e.g. alert threshold 85%), but the white-on-blue title was truncated. |
+
+**What I learned**
+
+- Text extraction only works on real text. Scanned pages return almost nothing, so OCR is a separate step.
+- Merged table headers are split across several rows with `None` cells, and a header that repeats after a page break ends up in the middle of the data. Tables need cleaning before they are usable.
+- OCR quality depends on preprocessing and image settings, and results vary between pages.
+
+**Known limitations**
+
+- OCR pages are hard-coded (pages 4 to 6) instead of detected automatically.
+- OCR on a mixed page re-reads text that was already extracted, so content can be duplicated.
+- Resizing to a fixed square distorts the page's aspect ratio.
+- Form OCR reads the values but loses the pairing between each label and its value.
+- Raw table output contains empty rows and is not converted to markdown.
+- Charts are not handled. OCR reads only fragments, so a vision model would be needed.
+- Extraction was checked against known facts from the document. Retrieval was not tested.
 
 ## Setup and Installation
 
@@ -106,7 +152,13 @@ git clone https://github.com/vartikaX-ai/rag_from_scratch.git
 cd rag_from_scratch
 ```
 
-Install dependencies:
+Install system packages for OCR (Linux):
+
+```bash
+sudo apt-get install -y poppler-utils tesseract-ocr
+```
+
+Install Python dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -118,7 +170,8 @@ This project is developed incrementally through practical implementations and ex
 
 ## Future Enhancements
 
-- Multiple document formats and scanned-PDF handling (OCR).
+- Automatic detection of scanned pages, table cleaning and markdown conversion.
+- Chart and diagram handling with a vision model.
 - Hybrid search and reranking.
 - Query transformation and conversational RAG.
 - Retrieval and answer evaluation (hit rate, MRR, faithfulness).
