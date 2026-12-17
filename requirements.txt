@@ -1,8 +1,6 @@
 pdfplumber
 tiktoken
 nltk
-sentence_transformers
-chromadb
 langchain-text-splitters
 re
 json
