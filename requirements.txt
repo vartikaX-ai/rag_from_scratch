@@ -2,8 +2,9 @@ pdfplumber
 tiktoken
 nltk
 langchain-text-splitters
-re
-json
 Pillow
 pytesseract
 pdf2image
+sentence-transformers
+chromadb
+groq
